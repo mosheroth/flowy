@@ -1,6 +1,7 @@
 import { QUALITY_COPY } from '../lib/audioBreath'
 import type { Phase, CycleResult } from '../hooks/useBreathingSession'
 import { BreathOrb } from './BreathOrb'
+import { ExhaleAura } from './ExhaleAura'
 import { VelocityMeter } from './VelocityMeter'
 
 type Props = {
@@ -41,7 +42,7 @@ function phaseSub(
     return 'Fill gently through the nose'
   }
   if (phase === 'exhale')
-    return 'Soft hiss near the mic — ambient noise is ignored'
+    return 'Watch the colors soften with your breath'
   if (phase === 'done') return 'Steady exhalation trains calmer speech airflow'
   return ''
 }
@@ -63,7 +64,13 @@ export function Exercise({
   const active = phase === 'exhale'
 
   return (
-    <section className="exercise">
+    <section className={`exercise ${active ? 'is-exhale' : ''}`}>
+      <ExhaleAura
+        active={active}
+        level={level}
+        speed={speed}
+        progress={progress}
+      />
       <header className="exercise-top">
         <p className="brand brand-sm">flowy</p>
         <button type="button" className="ghost" onClick={onStop}>
