@@ -1,7 +1,7 @@
 import { QUALITY_COPY } from '../lib/audioBreath'
 import type { Phase, CycleResult } from '../hooks/useBreathingSession'
 import { BreathOrb } from './BreathOrb'
-import { ExhaleAura } from './ExhaleAura'
+import { WaterWaves } from './WaterWaves'
 import { VelocityMeter } from './VelocityMeter'
 
 type Props = {
@@ -42,7 +42,7 @@ function phaseSub(
     return 'Fill gently through the nose'
   }
   if (phase === 'exhale')
-    return 'Watch the colors soften with your breath'
+    return 'Let soft ripples spread — steady breath, smooth water'
   if (phase === 'done') return 'Steady exhalation trains calmer speech airflow'
   return ''
 }
@@ -65,7 +65,7 @@ export function Exercise({
 
   return (
     <section className={`exercise ${active ? 'is-exhale' : ''}`}>
-      <ExhaleAura
+      <WaterWaves
         active={active}
         level={level}
         speed={speed}
