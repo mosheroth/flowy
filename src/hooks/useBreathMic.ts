@@ -10,6 +10,7 @@ export function useBreathMic() {
     level: 0,
     velocity: 0,
     speed: 0,
+    clarity: 0,
     timestamp: 0,
   })
   const listeningRef = useRef(false)
@@ -26,6 +27,7 @@ export function useBreathMic() {
             level: 0,
             velocity: 0,
             speed: 0,
+            clarity: 0,
             timestamp: s.timestamp,
           })
         }
@@ -47,14 +49,14 @@ export function useBreathMic() {
     micRef.current = null
     listeningRef.current = false
     setStatus('idle')
-    setSample({ level: 0, velocity: 0, speed: 0, timestamp: 0 })
+    setSample({ level: 0, velocity: 0, speed: 0, clarity: 0, timestamp: 0 })
   }, [])
 
   const setListening = useCallback((on: boolean) => {
     listeningRef.current = on
     micRef.current?.setCalibrating(!on)
     if (!on) {
-      setSample((s) => ({ ...s, level: 0, velocity: 0, speed: 0 }))
+      setSample((s) => ({ ...s, level: 0, velocity: 0, speed: 0, clarity: 0 }))
     }
   }, [])
 

@@ -1,9 +1,10 @@
 type Props = {
-  onStart: () => void
+  onStartBreath: () => void
+  onStartTalk: () => void
   micStatus: string
 }
 
-export function Home({ onStart, micStatus }: Props) {
+export function Home({ onStartBreath, onStartTalk, micStatus }: Props) {
   return (
     <section className="home">
       <div className="home-atmosphere" aria-hidden="true">
@@ -13,12 +14,15 @@ export function Home({ onStart, micStatus }: Props) {
         <p className="brand">flowy</p>
         <h1 className="headline">Breathe out loud. Speak smoother.</h1>
         <p className="lede">
-          A short audio biofeedback drill: make a soft sound as you exhale, and
-          watch how steady your airflow feels.
+          Soft exhalation biofeedback, then short AI conversation drills that
+          score breath, calm, and diction.
         </p>
-        <div className="cta-row">
-          <button type="button" className="cta" onClick={onStart}>
+        <div className="cta-row stack">
+          <button type="button" className="cta" onClick={onStartBreath}>
             Start breathing
+          </button>
+          <button type="button" className="cta cta-secondary" onClick={onStartTalk}>
+            Practice talking with AI
           </button>
         </div>
         {micStatus === 'denied' && (

@@ -7,6 +7,8 @@ export type BreathSample = {
   velocity: number
   /** Absolute velocity magnitude. */
   speed: number
+  /** 0–1 high-band clarity — diction / articulation proxy. */
+  clarity: number
   timestamp: number
 }
 
@@ -112,8 +114,10 @@ export class BreathMic {
     this.onSample = null
   }
 
-  private readRaw(): number {
-    if (!this.analyser || !this.timeData || !this.freqData || !this.ctx) return 0
+  private readSpectrum(): { raw: number; clarity: number } {
+    if (!this.analyser || !this.timeData || !this.freqData || !this.ctx) {
+      return { raw: 0, clarity: 0 }
+    }
     this.analyser.getFloatTimeDomainData(this.timeData)
     let sum = 0
     for (let i = 0; i < this.timeData.length; i++) {
@@ -137,14 +141,27 @@ export class BreathMic {
     }
     const hissLevel = n > 0 ? hiss / n : 0
 
+    // Speech formants / consonants live roughly 1.5–6 kHz.
+    const cLo = Math.max(1, Math.floor(1500 / binHz))
+    const cHi = Math.min(this.freqData.length - 1, Math.floor(6000 / binHz))
+    let claritySum = 0
+    let cN = 0
+    for (let i = cLo; i <= cHi; i++) {
+      const db = this.freqData[i]!
+      claritySum += Math.max(0, Math.min(1, (db + 85) / 50))
+      cN++
+    }
+    const clarity = cN > 0 ? claritySum / cN : 0
+
     const broadband = Math.min(1, Math.pow(rms * RMS_GAIN, 0.9))
     // Weight spectral hiss so flat room noise is less likely to win.
-    return Math.min(1, broadband * 0.45 + hissLevel * 0.55)
+    const raw = Math.min(1, broadband * 0.45 + hissLevel * 0.55)
+    return { raw, clarity }
   }
 
   private tick = (): void => {
     if (!this.running || !this.onSample) return
-    const raw = this.readRaw()
+    const { raw, clarity: rawClarity } = this.readSpectrum()
 
     if (this.calibrating) {
       this.noiseFloor = this.noiseFloor * 0.92 + raw * 0.08
@@ -154,6 +171,7 @@ export class BreathMic {
         level: 0,
         velocity: 0,
         speed: 0,
+        clarity: 0,
         timestamp: this.prevTime,
       })
       this.raf = requestAnimationFrame(this.tick)
@@ -163,13 +181,15 @@ export class BreathMic {
     const gate = this.noiseFloor * FLOOR_MARGIN + FLOOR_EXTRA
     const excess = raw > gate ? Math.min(1, (raw - this.noiseFloor) / Math.max(0.15, 1 - this.noiseFloor)) : 0
     const level = this.prevLevel * 0.55 + excess * 0.45
+    const clarity =
+      raw > gate ? Math.min(1, rawClarity * (0.65 + Math.min(0.35, level))) : 0
     const now = performance.now()
     const dt = Math.max(0.016, (now - this.prevTime) / 1000)
     const velocity = (level - this.prevLevel) / dt
     const speed = Math.abs(velocity)
     this.prevLevel = level
     this.prevTime = now
-    this.onSample({ level, velocity, speed, timestamp: now })
+    this.onSample({ level, velocity, speed, clarity, timestamp: now })
     this.raf = requestAnimationFrame(this.tick)
   }
 }
