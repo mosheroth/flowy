@@ -41,8 +41,7 @@ function phaseSub(
     if (cycle > 1 && label) return QUALITY_COPY[label]
     return 'Fill gently through the nose'
   }
-  if (phase === 'exhale')
-    return 'Let soft ripples spread — steady breath, smooth water'
+  if (phase === 'exhale') return 'Soft water — keep the stream gentle'
   if (phase === 'done') return 'Steady exhalation trains calmer speech airflow'
   return ''
 }
